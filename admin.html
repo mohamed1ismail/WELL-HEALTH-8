@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>WELL HEALTH Admin</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+tailwind.config = {
+  theme: { extend: {
+    colors: {
+      "primary": "#4CAF50", "on-primary": "#ffffff", "primary-container": "#4CAF50",
+      "surface": "#fbf9f6", "surface-bright": "#fbf9f6", "surface-container-lowest": "#ffffff",
+      "surface-container-low": "#f5f3f0", "surface-container": "#efeeeb",
+      "surface-container-high": "#eae8e5", "surface-dim": "#dbdad7",
+      "on-surface": "#1b1c1a", "on-surface-variant": "#404943",
+      "outline": "#707973", "outline-variant": "#bfc9c1",
+      "error": "#ba1a1a", "on-background": "#1b1c1a", "background": "#fbf9f6",
+      "nutri-protein": "#F4C430", "nutri-carbs": "#A4AC86", "nutri-fats": "#BC6C25", "nutri-calories": "#4CAF50",
+      "secondary-container": "#fccc38", "on-secondary-container": "#6f5600"
+    },
+    fontFamily: { "headline-md": ["Playfair Display"], "body-md": ["Cairo"], "title-lg": ["Cairo"], "label-caps": ["Cairo"] },
+    fontSize: {
+      "headline-md": ["28px", {lineHeight:"1.3", fontWeight:"600"}],
+      "title-lg": ["20px", {lineHeight:"1.4", fontWeight:"700"}],
+      "body-md": ["16px", {lineHeight:"1.6", fontWeight:"400"}],
+      "label-caps": ["12px", {lineHeight:"1", letterSpacing:"0.1em", fontWeight:"700"}]
+    },
+    spacing: { "margin-desktop": "32px", "gutter": "24px" }
+  }}
+}
+</script>
+<style>
+  body { font-family: 'Cairo', sans-serif; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .notion-input { border:0; border-bottom:1px solid #bfc9c1; background:transparent; width:100%; padding:8px 0; }
+  .notion-input:focus { outline:none; border-bottom:2px solid #4CAF50; }
+  .section-panel { display:none; }
+  .section-panel.active { display:block; }
+  .nav-item.active { background:#4CAF50; color:#fff; }
+  .nav-item.active span { color:#fff !important; }
+  ::-webkit-scrollbar { width:5px; }
+  ::-webkit-scrollbar-thumb { background:#dbdad7; border-radius:10px; }
+</style>
+</head>
+<body class="bg-surface text-on-background min-h-screen flex">
+<script>
+  // Guard — redirect to login if not authenticated
+  if (sessionStorage.getItem('wh_auth') !== 'true' && localStorage.getItem('wh_auth') !== 'true') {
+    window.location.replace('login.html');
+  }
+</script>
+
+<!-- SIDEBAR -->
+<aside class="fixed left-0 top-0 h-full flex flex-col p-4 border-r border-outline-variant bg-surface-container-low w-60 z-50">
+  <div class="mb-8 px-2">
+    <h1 class="text-headline-md font-headline-md text-primary tracking-tight">WELL Admin</h1>
+    <p class="text-label-caps text-on-surface-variant mt-1 opacity-70">Management Portal</p>
+  </div>
+  <nav class="flex-grow space-y-1">
+    <a onclick="showSection('dashboard')" class="nav-item active flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer transition-all hover:bg-surface-container-high group">
+      <span class="material-symbols-outlined text-[20px]">dashboard</span>
+      <span class="text-label-caps">Dashboard</span>
+    </a>
+    <a onclick="showSection('categories')" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer transition-all hover:bg-surface-container-high text-on-surface-variant group">
+      <span class="material-symbols-outlined text-[20px] group-hover:text-primary">category</span>
+      <span class="text-label-caps group-hover:text-primary">Categories</span>
+    </a>
+    <a onclick="showSection('items')" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer transition-all hover:bg-surface-container-high text-on-surface-variant group">
+      <span class="material-symbols-outlined text-[20px] group-hover:text-primary">restaurant_menu</span>
+      <span class="text-label-caps group-hover:text-primary">Menu Items</span>
+    </a>
+    <a onclick="showSection('qr')" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer transition-all hover:bg-surface-container-high text-on-surface-variant group">
+      <span class="material-symbols-outlined text-[20px] group-hover:text-primary">qr_code</span>
+      <span class="text-label-caps group-hover:text-primary">QR Code</span>
+    </a>
+    <a onclick="showSection('settings')" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer transition-all hover:bg-surface-container-high text-on-surface-variant group">
+      <span class="material-symbols-outlined text-[20px] group-hover:text-primary">settings</span>
+      <span class="text-label-caps group-hover:text-primary">Settings</span>
+    </a>
+    <a onclick="showSection('reviews')" class="nav-item flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer transition-all hover:bg-surface-container-high text-on-surface-variant group">
+      <span class="material-symbols-outlined text-[20px] group-hover:text-primary">star</span>
+      <span class="text-label-caps group-hover:text-primary">Reviews</span>
+    </a>
+    <div class="border-t border-outline-variant my-2"></div>
+    <a href="index.html" class="flex items-center gap-3 px-3 py-2 rounded-lg transition-all hover:bg-surface-container-high text-on-surface-variant group">
+      <span class="material-symbols-outlined text-[20px] group-hover:text-primary">home</span>
+      <span class="text-label-caps group-hover:text-primary">View Menu</span>
+    </a>
+  </nav>
+  <div class="pt-4 border-t border-outline-variant">
+    <div class="flex items-center gap-3 px-2 mb-3">
+      <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-bold text-xs">WH</div>
+      <p class="text-label-caps truncate">Admin</p>
+    </div>
+    <a href="index.html" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-surface-container-high text-error transition-all" onclick="sessionStorage.removeItem('wh_auth'); localStorage.removeItem('wh_auth')">
+      <span class="material-symbols-outlined text-[20px]">logout</span>
+      <span class="text-label-caps">Logout</span>
+    </a>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="ml-60 flex-grow min-h-screen bg-surface-bright">
+
+<!-- ===== DASHBOARD ===== -->
+<div id="panel-dashboard" class="section-panel active p-8">
+  <h2 class="text-headline-md font-headline-md text-primary mb-8">Dashboard</h2>
+  <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-10">
+    <div class="bg-white rounded-xl p-5 border border-outline-variant shadow-sm">
+      <p class="text-label-caps text-on-surface-variant mb-2">TOTAL ITEMS</p>
+      <p id="stat-total-items" class="text-[30px] font-bold text-primary">—</p>
+    </div>
+    <div class="bg-white rounded-xl p-5 border border-outline-variant shadow-sm">
+      <p class="text-label-caps text-on-surface-variant mb-2">CATEGORIES</p>
+      <p id="stat-categories" class="text-[30px] font-bold text-primary">—</p>
+    </div>
+    <div class="bg-white rounded-xl p-5 border border-outline-variant shadow-sm">
+      <p class="text-label-caps text-on-surface-variant mb-2">VISIBLE ITEMS</p>
+      <p id="stat-visible-items" class="text-[30px] font-bold text-primary">—</p>
+    </div>
+    <div class="bg-white rounded-xl p-5 border border-outline-variant shadow-sm">
+      <p class="text-label-caps text-on-surface-variant mb-2">HIDDEN ITEMS</p>
+      <p id="stat-hidden-items" class="text-[30px] font-bold text-on-surface-variant">—</p>
+    </div>
+    <div class="bg-white rounded-xl p-5 border border-outline-variant shadow-sm cursor-pointer hover:border-primary transition-all" onclick="showSection('reviews')">
+      <p class="text-label-caps text-on-surface-variant mb-2">REVIEWS</p>
+      <p id="stat-reviews" class="text-[30px] font-bold text-primary">—</p>
+    </div>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-white rounded-xl p-6 border border-outline-variant shadow-sm">
+      <h3 class="text-title-lg font-title-lg text-primary mb-4">Quick Actions</h3>
+      <div class="space-y-3">
+        <button onclick="showSection('items')" class="w-full flex items-center gap-3 px-4 py-3 bg-primary/5 hover:bg-primary/10 rounded-lg transition-all text-left">
+          <span class="material-symbols-outlined text-primary">add_circle</span>
+          <span class="text-body-md font-bold text-on-surface">Add New Menu Item</span>
+        </button>
+        <button onclick="showSection('categories')" class="w-full flex items-center gap-3 px-4 py-3 bg-primary/5 hover:bg-primary/10 rounded-lg transition-all text-left">
+          <span class="material-symbols-outlined text-primary">create_new_folder</span>
+          <span class="text-body-md font-bold text-on-surface">Manage Categories</span>
+        </button>
+        <button onclick="showSection('settings')" class="w-full flex items-center gap-3 px-4 py-3 bg-primary/5 hover:bg-primary/10 rounded-lg transition-all text-left">
+          <span class="material-symbols-outlined text-primary">tune</span>
+          <span class="text-body-md font-bold text-on-surface">Restaurant Settings</span>
+        </button>
+        <button onclick="showSection('qr')" class="w-full flex items-center gap-3 px-4 py-3 bg-primary/5 hover:bg-primary/10 rounded-lg transition-all text-left">
+          <span class="material-symbols-outlined text-primary">qr_code_2</span>
+          <span class="text-body-md font-bold text-on-surface">Generate QR Code</span>
+        </button>
+        <button onclick="showSection('reviews')" class="w-full flex items-center gap-3 px-4 py-3 bg-primary/5 hover:bg-primary/10 rounded-lg transition-all text-left">
+          <span class="material-symbols-outlined text-primary">star</span>
+          <span class="text-body-md font-bold text-on-surface">View Customer Reviews</span>
+        </button>
+      </div>
+    </div>
+    <div class="bg-white rounded-xl p-6 border border-outline-variant shadow-sm">
+      <h3 class="text-title-lg font-title-lg text-primary mb-4">Recent Items</h3>
+      <div class="space-y-3">
+        <div class="flex items-center gap-3 py-2 border-b border-outline-variant/40">
+          <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center"><span class="text-lg">🍗</span></div>
+          <div class="flex-1"><p class="text-body-md font-bold">Grilled Herb Chicken</p><p class="text-label-caps text-on-surface-variant">Chicken</p></div>
+          <span class="w-2 h-2 rounded-full bg-primary"></span>
+        </div>
+        <div class="flex items-center gap-3 py-2 border-b border-outline-variant/40">
+          <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center"><span class="text-lg">🥩</span></div>
+          <div class="flex-1"><p class="text-body-md font-bold">Rosemary Prime Steak</p><p class="text-label-caps text-on-surface-variant">Meat</p></div>
+          <span class="w-2 h-2 rounded-full bg-primary"></span>
+        </div>
+        <div class="flex items-center gap-3 py-2">
+          <div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center"><span class="text-lg">🥤</span></div>
+          <div class="flex-1"><p class="text-body-md font-bold">Detox Vitality Juice</p><p class="text-label-caps text-on-surface-variant">Drinks</p></div>
+          <span class="w-2 h-2 rounded-full bg-outline"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CATEGORIES ===== -->
+<div id="panel-categories" class="section-panel p-8">
+  <div class="flex justify-between items-center mb-8">
+    <h2 class="text-headline-md font-headline-md text-primary">Categories</h2>
+    <button onclick="openCatModal()" class="bg-primary text-white px-5 py-2 rounded-lg flex items-center gap-2 hover:opacity-90 transition-all shadow-sm">
+      <span class="material-symbols-outlined text-[18px]">add</span>
+      <span class="text-label-caps">Add Category</span>
+    </button>
+  </div>
+  <div class="bg-white rounded-xl border border-outline-variant overflow-hidden shadow-sm">
+    <table class="w-full text-left">
+      <thead class="bg-surface-container-low border-b border-outline-variant">
+        <tr>
+          <th class="px-6 py-4 text-label-caps text-on-surface-variant">IMAGE</th>
+          <th class="px-6 py-4 text-label-caps text-on-surface-variant">NAME</th>
+          <th class="px-6 py-4 text-label-caps text-on-surface-variant">EMOJI</th>
+          <th class="px-6 py-4 text-label-caps text-on-surface-variant">ITEMS</th>
+          <th class="px-6 py-4 text-label-caps text-on-surface-variant text-right">ACTIONS</th>
+        </tr>
+      </thead>
+      <tbody id="cat-table-body" class="divide-y divide-outline-variant">
+        <tr class="hover:bg-surface-container-low transition-colors">
+          <td class="px-6 py-4"><div class="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center text-2xl">🍗</div></td>
+          <td class="px-6 py-4"><p class="font-bold text-on-surface">Chicken</p><p class="text-label-caps text-on-surface-variant">دجاج</p></td>
+          <td class="px-6 py-4 text-2xl">🍗</td>
+          <td class="px-6 py-4"><span class="px-3 py-1 bg-primary/10 text-primary rounded-full text-label-caps font-bold">3 items</span></td>
+          <td class="px-6 py-4 text-right flex gap-2 justify-end">
+            <button class="text-primary hover:bg-primary/10 p-2 rounded-lg transition-all"><span class="material-symbols-outlined text-[18px]">edit</span></button>
+            <button class="text-error hover:bg-error/10 p-2 rounded-lg transition-all"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+          </td>
+        </tr>
+        <tr class="hover:bg-surface-container-low transition-colors">
+          <td class="px-6 py-4"><div class="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center text-2xl">🥩</div></td>
+          <td class="px-6 py-4"><p class="font-bold text-on-surface">Meat</p><p class="text-label-caps text-on-surface-variant">لحم</p></td>
+          <td class="px-6 py-4 text-2xl">🥩</td>
+          <td class="px-6 py-4"><span class="px-3 py-1 bg-primary/10 text-primary rounded-full text-label-caps font-bold">2 items</span></td>
+          <td class="px-6 py-4 text-right flex gap-2 justify-end">
+            <button class="text-primary hover:bg-primary/10 p-2 rounded-lg transition-all"><span class="material-symbols-outlined text-[18px]">edit</span></button>
+            <button class="text-error hover:bg-error/10 p-2 rounded-lg transition-all"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+          </td>
+        </tr>
+        <tr class="hover:bg-surface-container-low transition-colors">
+          <td class="px-6 py-4"><div class="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center text-2xl">🍝</div></td>
+          <td class="px-6 py-4"><p class="font-bold text-on-surface">Carbs</p><p class="text-label-caps text-on-surface-variant">كربوهيدرات</p></td>
+          <td class="px-6 py-4 text-2xl">🍝</td>
+          <td class="px-6 py-4"><span class="px-3 py-1 bg-primary/10 text-primary rounded-full text-label-caps font-bold">2 items</span></td>
+          <td class="px-6 py-4 text-right flex gap-2 justify-end">
+            <button class="text-primary hover:bg-primary/10 p-2 rounded-lg transition-all"><span class="material-symbols-outlined text-[18px]">edit</span></button>
+            <button class="text-error hover:bg-error/10 p-2 rounded-lg transition-all"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+          </td>
+        </tr>
+        <tr class="hover:bg-surface-container-low transition-colors">
+          <td class="px-6 py-4"><div class="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center text-2xl">🥤</div></td>
+          <td class="px-6 py-4"><p class="font-bold text-on-surface">Drinks</p><p class="text-label-caps text-on-surface-variant">مشروبات</p></td>
+          <td class="px-6 py-4 text-2xl">🥤</td>
+          <td class="px-6 py-4"><span class="px-3 py-1 bg-primary/10 text-primary rounded-full text-label-caps font-bold">3 items</span></td>
+          <td class="px-6 py-4 text-right flex gap-2 justify-end">
+            <button class="text-primary hover:bg-primary/10 p-2 rounded-lg transition-all"><span class="material-symbols-outlined text-[18px]">edit</span></button>
+            <button class="text-error hover:bg-error/10 p-2 rounded-lg transition-all"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+          </td>
+        </tr>
+        <tr class="hover:bg-surface-container-low transition-colors">
+          <td class="px-6 py-4"><div class="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center text-2xl">🍮</div></td>
+          <td class="px-6 py-4"><p class="font-bold text-on-surface">Desserts</p><p class="text-label-caps text-on-surface-variant">حلويات</p></td>
+          <td class="px-6 py-4 text-2xl">🍮</td>
+          <td class="px-6 py-4"><span class="px-3 py-1 bg-primary/10 text-primary rounded-full text-label-caps font-bold">2 items</span></td>
+          <td class="px-6 py-4 text-right flex gap-2 justify-end">
+            <button class="text-primary hover:bg-primary/10 p-2 rounded-lg transition-all"><span class="material-symbols-outlined text-[18px]">edit</span></button>
+            <button class="text-error hover:bg-error/10 p-2 rounded-lg transition-all"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== MENU ITEMS ===== -->
+<div id="panel-items" class="section-panel p-8">
+  <div class="flex justify-between items-center mb-8">
+    <h2 class="text-headline-md font-headline-md text-primary">Menu Items</h2>
+    <button onclick="openItemModal()" class="bg-primary text-white px-5 py-2 rounded-lg flex items-center gap-2 hover:opacity-90 transition-all shadow-sm">
+      <span class="material-symbols-outlined text-[18px]">add</span>
+      <span class="text-label-caps">New Item</span>
+    </button>
+  </div>
+  <div class="bg-white rounded-xl border border-outline-variant overflow-hidden shadow-sm">
+    <table class="w-full text-left">
+      <thead class="bg-surface-container-low border-b border-outline-variant">
+        <tr>
+          <th class="px-6 py-4 text-label-caps text-on-surface-variant">IMAGE</th>
+          <th class="px-6 py-4 text-label-caps text-on-surface-variant">NAME (EN / AR)</th>
+          <th class="px-6 py-4 text-label-caps text-on-surface-variant">CATEGORY</th>
+          <th class="px-6 py-4 text-label-caps text-on-surface-variant">PRICE</th>
+          <th class="px-6 py-4 text-label-caps text-on-surface-variant">VISIBLE</th>
+          <th class="px-6 py-4 text-label-caps text-on-surface-variant text-right">ACTIONS</th>
+        </tr>
+      </thead>
+      <tbody id="items-tbody" class="divide-y divide-outline-variant">
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== QR CODE ===== -->
+<div id="panel-qr" class="section-panel p-8">
+  <h2 class="text-headline-md font-headline-md text-primary mb-8">QR Code</h2>
+  <div class="max-w-md mx-auto bg-white rounded-xl border border-outline-variant p-8 shadow-sm flex flex-col items-center gap-6">
+    <p class="text-body-md text-on-surface-variant text-center">Scan to open the digital menu</p>
+    <div class="p-6 bg-white rounded-2xl border border-outline-variant shadow-inner">
+      <svg class="w-48 h-48 text-on-background" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M3 3h6v6H3V3zm12 0h6v6h-6V3zM3 15h6v6H3v-6zm14 0h2v2h-2v-2zm2 2h2v2h-2v-2zm-2 2h2v2h-2v-2zm-2-2h2v2h-2v-2zm0 2h2v2h-2v-2zM5 5v2h2V5H5zm12 0v2h2V5h-2zM5 17v2h2v-2H5zm10-10h2v2h-2V7zm2 2h2v2h-2V9zm-2 2h2v2h-2v-2zm2 2h2v2h-2v-2zm2-10h2v2h-2V3zm-2 10h2v2h-2v-2z"/>
+      </svg>
+    </div>
+    <div class="w-full space-y-2">
+      <label class="text-label-caps text-on-surface-variant block">TARGET URL</label>
+      <input id="qr-url" type="text" value="menu.wellhealth.com" class="notion-input text-body-md text-primary font-bold"/>
+    </div>
+    <div class="flex gap-3 w-full">
+      <button class="flex-1 py-3 bg-primary text-white rounded-lg text-label-caps font-bold hover:opacity-90 transition-all flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined text-[18px]">download</span> Download
+      </button>
+      <button class="flex-1 py-3 border-2 border-primary text-primary rounded-lg text-label-caps font-bold hover:bg-primary/5 transition-all flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined text-[18px]">print</span> Print
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SETTINGS ===== -->
+<div id="panel-settings" class="section-panel p-8">
+  <h2 class="text-headline-md font-headline-md text-primary mb-8">Settings</h2>
+  <div class="max-w-2xl space-y-8">
+    <!-- Logo & Cover -->
+    <div class="bg-white rounded-xl border border-outline-variant p-6 shadow-sm space-y-6">
+      <h3 class="text-title-lg font-title-lg text-primary">Brand Identity</h3>
+      <div class="flex items-center gap-6">
+        <div class="w-20 h-20 rounded-full border-2 border-outline overflow-hidden bg-white cursor-pointer" onclick="document.getElementById('logo-input').click()">
+          <img id="logo-preview" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCvU1iFqSpneQt1LkPWHUBXqS05JDvfgsNLOFyhvlqHiGiDLHbvBTV6YG3AJhaPYtECeYm5ompyLXxAG07CxGSyvXXjgCASjkrvjvokLKkobaRyeRDmmaKA4uZXz2C2E7NCA7diEfnR8KXawZnwAM5JWlft73qJ0yZrKTUFVCwx3dqsd8cq8PD3xjMiWHY5ZZ8QNXuu5aOcWe-Dq_zRgS3Gg4lfKop_r8Rxsq9cS8WpjGhp5B6y-ukS2sad1xYSETurQU55f3qCDO33" class="w-full h-full object-cover"/>
+        </div>
+        <input type="file" id="logo-input" accept="image/*" class="hidden" onchange="previewImage(this,'logo-preview',null)"/>
+        <div>
+          <button onclick="document.getElementById('logo-input').click()" class="text-primary font-bold hover:underline text-body-md">Replace Logo</button>
+          <p class="text-label-caps text-on-surface-variant opacity-60 mt-1">SVG, PNG, JPG (Max 5MB)</p>
+        </div>
+      </div>
+      <input type="file" id="cover-input" accept="image/*" class="hidden" onchange="previewImage(this,'cover-preview',null)"/>
+      <div onclick="document.getElementById('cover-input').click()" class="relative w-full h-36 rounded-xl overflow-hidden border border-outline-variant group cursor-pointer">
+        <img id="cover-preview" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAniIL2sbp8PepoksyQjgkojNf9aiOJfQFi81KjpXBw72KUwKCIb70iJoVHPBkoFZd8Uvhd9bOd9K7C2qDf9eZ4ytcWeserF7pgTrzGA5zssgl2lWZrkPqmD9MuTm86EnlSiLD2vBl3YzseWcaR64G_brQES1CND1ZxER-ce7u_bt_UCOzOGV-f7KPGvZmfezMN23AbGmAP692bs9tUw9_iVWluBK7UWMDgsz2vb40_EC0UkAb2JLEsaMYeeoNi0VxTZHtwVHc9dAI6" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"/>
+        <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+          <span class="bg-white/90 text-on-background px-4 py-2 rounded-lg text-label-caps flex items-center gap-2"><span class="material-symbols-outlined text-[16px]">photo_camera</span> Change Cover</span>
+        </div>
+      </div>
+    </div>
+    <!-- Restaurant Info -->
+    <div class="bg-white rounded-xl border border-outline-variant p-6 shadow-sm space-y-5">
+      <h3 class="text-title-lg font-title-lg text-primary">Restaurant Info</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div><label class="text-label-caps text-on-surface-variant block mb-1">BUSINESS NAME (EN)</label><input type="text" value="WELL HEALTH" class="notion-input text-body-md"/></div>
+        <div><label class="text-label-caps text-on-surface-variant block mb-1">BUSINESS NAME (AR)</label><input type="text" value="ويل هيلث" class="notion-input text-body-md" dir="rtl"/></div>
+        <div><label class="text-label-caps text-on-surface-variant block mb-1">TAGLINE (EN)</label><input type="text" value="Eat Well. Live Well." class="notion-input text-body-md"/></div>
+        <div><label class="text-label-caps text-on-surface-variant block mb-1">TAGLINE (AR)</label><input type="text" value="كُل صح. عِش صح." class="notion-input text-body-md" dir="rtl"/></div>
+        <div><label class="text-label-caps text-on-surface-variant block mb-1">CONTACT EMAIL</label><input type="email" value="info@wellhealth.com" class="notion-input text-body-md"/></div>
+        <div><label class="text-label-caps text-on-surface-variant block mb-1">PHONE</label><input type="tel" value="+20 100 000 0000" class="notion-input text-body-md"/></div>
+      </div>
+    </div>
+    <!-- Social Links -->
+    <div class="bg-white rounded-xl border border-outline-variant p-6 shadow-sm space-y-5">
+      <h3 class="text-title-lg font-title-lg text-primary">Social Media</h3>
+      <div class="space-y-4">
+        <div class="flex items-center gap-3"><span class="material-symbols-outlined text-primary">alternate_email</span><input type="url" placeholder="Instagram URL" class="notion-input text-body-md flex-1"/></div>
+        <div class="flex items-center gap-3"><span class="material-symbols-outlined text-primary">video_library</span><input type="url" placeholder="TikTok URL" class="notion-input text-body-md flex-1"/></div>
+        <div class="flex items-center gap-3"><span class="material-symbols-outlined text-primary">chat</span><input type="url" placeholder="WhatsApp Number" class="notion-input text-body-md flex-1"/></div>
+        <div class="flex items-center gap-3"><span class="material-symbols-outlined text-primary">public</span><input type="url" placeholder="Facebook URL" class="notion-input text-body-md flex-1"/></div>
+      </div>
+    </div>
+    <div class="flex justify-end">
+      <button class="bg-primary text-white px-8 py-3 rounded-lg text-label-caps font-bold hover:opacity-90 transition-all shadow-sm">SAVE CHANGES</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== REVIEWS ===== -->
+<div id="panel-reviews" class="section-panel p-8">
+  <div class="flex justify-between items-center mb-8">
+    <h2 class="text-headline-md font-headline-md text-primary">Customer Reviews</h2>
+    <button onclick="clearAllReviews()" class="bg-error text-white px-5 py-2 rounded-lg flex items-center gap-2 hover:opacity-90 transition-all shadow-sm">
+      <span class="material-symbols-outlined text-[18px]">delete_sweep</span>
+      <span class="text-label-caps">Clear All</span>
+    </button>
+  </div>
+  <div class="bg-white rounded-xl border border-outline-variant overflow-hidden shadow-sm">
+    <table class="w-full text-left">
+      <thead class="bg-surface-container-low border-b border-outline-variant">
+        <tr>
+          <th class="px-6 py-4 text-label-caps text-on-surface-variant">Date</th>
+          <th class="px-6 py-4 text-label-caps text-on-surface-variant">Rating</th>
+          <th class="px-6 py-4 text-label-caps text-on-surface-variant text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="reviews-tbody" class="divide-y divide-outline-variant">
+        <!-- Rendered dynamically -->
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</main>
+
+<!-- ===== ADD CATEGORY MODAL ===== -->
+<div id="cat-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/40 backdrop-blur-sm">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 p-8">
+    <div class="flex justify-between items-center mb-6">
+      <h3 class="text-title-lg font-title-lg text-primary">Add Category</h3>
+      <button onclick="closeCatModal()" class="p-2 hover:bg-surface-container rounded-lg"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div class="space-y-5">
+      <div><label class="text-label-caps text-on-surface-variant block mb-1">NAME (EN)</label><input type="text" placeholder="e.g. Chicken" class="notion-input text-body-md"/></div>
+      <div><label class="text-label-caps text-on-surface-variant block mb-1">NAME (AR)</label><input type="text" placeholder="مثال: دجاج" class="notion-input text-body-md" dir="rtl"/></div>
+      <div><label class="text-label-caps text-on-surface-variant block mb-1">EMOJI</label><input type="text" placeholder="🍗" class="notion-input text-body-md w-24"/></div>
+      <div>
+        <label class="text-label-caps text-on-surface-variant block mb-2">CATEGORY IMAGE</label>
+        <input type="file" id="cat-img-input" accept="image/*" class="hidden" onchange="previewImage(this,'cat-img-preview','cat-img-placeholder')"/>
+        <div onclick="document.getElementById('cat-img-input').click()" class="border-2 border-dashed border-outline-variant rounded-xl overflow-hidden cursor-pointer hover:border-primary transition-colors relative group">
+          <div id="cat-img-placeholder" class="p-6 text-center">
+            <span class="material-symbols-outlined text-3xl text-on-surface-variant">upload_file</span>
+            <p class="text-body-md text-on-surface-variant mt-2">Click to upload image</p>
+          </div>
+          <img id="cat-img-preview" class="hidden w-full h-40 object-cover"/>
+          <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity hidden items-center justify-center" id="cat-img-overlay">
+            <span class="material-symbols-outlined text-white text-3xl">photo_camera</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="flex gap-3 mt-8">
+      <button onclick="closeCatModal()" class="flex-1 py-3 border-2 border-outline-variant text-on-surface-variant rounded-lg text-label-caps font-bold hover:bg-surface-container transition-all">CANCEL</button>
+      <button onclick="closeCatModal()" class="flex-1 py-3 bg-primary text-white rounded-lg text-label-caps font-bold hover:opacity-90 transition-all">SAVE</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADD/EDIT ITEM MODAL ===== -->
+<div id="item-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/40 backdrop-blur-sm">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl mx-4 p-8 max-h-[90vh] overflow-y-auto">
+    <div class="flex justify-between items-center mb-6">
+      <h3 class="text-title-lg font-title-lg text-primary">Add / Edit Item</h3>
+      <button onclick="closeItemModal()" class="p-2 hover:bg-surface-container rounded-lg"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div><label class="text-label-caps text-on-surface-variant block mb-1">NAME (EN)</label><input id="item-name-en" type="text" placeholder="Item name" class="notion-input text-body-md"/></div>
+      <div><label class="text-label-caps text-on-surface-variant block mb-1">NAME (AR)</label><input id="item-name-ar" type="text" placeholder="اسم الصنف" class="notion-input text-body-md" dir="rtl"/></div>
+      <div class="md:col-span-2"><label class="text-label-caps text-on-surface-variant block mb-1">DESCRIPTION (EN)</label><textarea id="item-desc-en" rows="2" placeholder="Description..." class="notion-input text-body-md resize-none w-full"></textarea></div>
+      <div class="md:col-span-2"><label class="text-label-caps text-on-surface-variant block mb-1">DESCRIPTION (AR)</label><textarea id="item-desc-ar" rows="2" placeholder="الوصف..." class="notion-input text-body-md resize-none w-full" dir="rtl"></textarea></div>
+      <div>
+        <label class="text-label-caps text-on-surface-variant block mb-1">CATEGORY</label>
+        <select id="item-category" class="notion-input text-body-md">
+          <option value="grill">Grill — مشويات</option>
+          <option value="sandwiches">Sandwiches — ساندوتشات</option>
+          <option value="appetizers">Appetizers — مقبلات</option>
+          <option value="drinks">Drinks — مشروبات</option>
+          <option value="desserts">Desserts — حلويات</option>
+        </select>
+      </div>
+      <div><label class="text-label-caps text-on-surface-variant block mb-1">BASE PRICE (ر.س)</label><input id="item-price" type="number" placeholder="0" class="notion-input text-body-md"/></div>
+      <div><label class="text-label-caps text-on-surface-variant block mb-1">CALORIES (kcal)</label><input id="item-cal" type="number" placeholder="0" class="notion-input text-body-md"/></div>
+      <div><label class="text-label-caps text-on-surface-variant block mb-1">PROTEIN (g)</label><input id="item-protein" type="number" placeholder="0" class="notion-input text-body-md"/></div>
+      <div><label class="text-label-caps text-on-surface-variant block mb-1">CARBS (g)</label><input id="item-carbs" type="number" placeholder="0" class="notion-input text-body-md"/></div>
+      <div><label class="text-label-caps text-on-surface-variant block mb-1">FATS (g)</label><input id="item-fats" type="number" placeholder="0" class="notion-input text-body-md"/></div>
+      <div class="md:col-span-2">
+        <label class="text-label-caps text-on-surface-variant block mb-2">SIZE OPTIONS</label>
+        <div class="grid grid-cols-3 gap-3">
+          <div><label class="text-label-caps text-on-surface-variant block mb-1">SMALL (ر.س)</label><input id="item-price-sm" type="number" placeholder="0" class="notion-input text-body-md"/></div>
+          <div><label class="text-label-caps text-on-surface-variant block mb-1">MEDIUM (ر.س)</label><input id="item-price-md" type="number" placeholder="0" class="notion-input text-body-md"/></div>
+          <div><label class="text-label-caps text-on-surface-variant block mb-1">LARGE (ر.س)</label><input id="item-price-lg" type="number" placeholder="0" class="notion-input text-body-md"/></div>
+        </div>
+      </div>
+      <div class="md:col-span-2">
+        <label class="text-label-caps text-on-surface-variant block mb-2">ITEM IMAGE</label>
+        <input type="file" id="item-img-input" accept="image/*" class="hidden" onchange="previewImage(this,'item-img-preview','item-img-placeholder')"/>
+        <div onclick="document.getElementById('item-img-input').click()" class="border-2 border-dashed border-outline-variant rounded-xl overflow-hidden cursor-pointer hover:border-primary transition-colors relative group">
+          <div id="item-img-placeholder" class="p-6 text-center">
+            <span class="material-symbols-outlined text-3xl text-on-surface-variant">upload_file</span>
+            <p class="text-body-md text-on-surface-variant mt-2">Click to upload image</p>
+          </div>
+          <img id="item-img-preview" class="hidden w-full h-48 object-cover"/>
+          <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity hidden items-center justify-center" id="item-img-overlay">
+            <span class="material-symbols-outlined text-white text-3xl">photo_camera</span>
+          </div>
+        </div>
+      </div>
+      <div class="md:col-span-2 flex items-center gap-3">
+        <label class="relative inline-flex items-center cursor-pointer"><input id="item-visible" checked type="checkbox" class="sr-only peer"/><div class="w-10 h-5 bg-surface-dim rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div></label>
+        <span class="text-body-md text-on-surface">Visible on menu</span>
+      </div>
+    </div>
+    <div class="flex gap-3 mt-8">
+      <button onclick="closeItemModal()" class="flex-1 py-3 border-2 border-outline-variant text-on-surface-variant rounded-lg text-label-caps font-bold hover:bg-surface-container transition-all">CANCEL</button>
+      <button onclick="saveItem()" class="flex-1 py-3 bg-primary text-white rounded-lg text-label-caps font-bold hover:opacity-90 transition-all">SAVE ITEM</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function previewImage(input, previewId, placeholderId) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const preview = document.getElementById(previewId);
+    preview.src = e.target.result;
+    preview.classList.remove('hidden');
+    if (placeholderId) document.getElementById(placeholderId).classList.add('hidden');
+  };
+  reader.readAsDataURL(file);
+}
+
+function showSection(name) {
+  document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.remove('active');
+    n.querySelectorAll('span').forEach(s => s.classList.remove('text-white'));
+  });
+  document.getElementById('panel-' + name).classList.add('active');
+  
+  // Activate sidebar nav item corresponding to this section
+  const activeNav = document.querySelector(`aside nav a[onclick*="showSection('${name}')"]`) 
+                 || document.querySelector(`aside nav a[onclick*="showSection(\"${name}\")"]`);
+  if (activeNav) {
+    activeNav.classList.add('active');
+  }
+
+  if (name === 'reviews') {
+    renderReviewsTable();
+  } else if (name === 'dashboard') {
+    updateDashboardStats();
+  }
+}
+function openCatModal() { document.getElementById('cat-modal').classList.replace('hidden','flex'); }
+function closeCatModal() { document.getElementById('cat-modal').classList.replace('flex','hidden'); }
+function openItemModal(editId = null) {
+  // Clear form
+  ['item-name-en','item-name-ar','item-desc-en','item-desc-ar','item-price',
+   'item-cal','item-protein','item-carbs','item-fats','item-price-sm','item-price-md','item-price-lg']
+    .forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+  document.getElementById('item-img-preview').classList.add('hidden');
+  document.getElementById('item-img-placeholder').classList.remove('hidden');
+  document.getElementById('item-visible').checked = true;
+  document.getElementById('item-modal').dataset.editId = editId !== null ? editId : '';
+  document.getElementById('item-modal').classList.replace('hidden','flex');
+
+  if (editId !== null && editId !== '') {
+    const items = getItems();
+    const item = items.find(i => i.id == editId);
+    if (!item) return;
+    document.getElementById('item-name-en').value = item.nameEn || '';
+    document.getElementById('item-name-ar').value = item.nameAr || '';
+    document.getElementById('item-desc-en').value = item.descEn || '';
+    document.getElementById('item-desc-ar').value = item.descAr || '';
+    document.getElementById('item-category').value = item.category || 'grill';
+    document.getElementById('item-price').value = item.price || '';
+    document.getElementById('item-cal').value = item.cal || '';
+    document.getElementById('item-protein').value = item.protein || '';
+    document.getElementById('item-carbs').value = item.carbs || '';
+    document.getElementById('item-fats').value = item.fats || '';
+    document.getElementById('item-price-sm').value = item.priceSm || '';
+    document.getElementById('item-price-md').value = item.priceMd || '';
+    document.getElementById('item-price-lg').value = item.priceLg || '';
+    document.getElementById('item-visible').checked = item.visible !== false;
+    if (item.img) {
+      document.getElementById('item-img-preview').src = item.img;
+      document.getElementById('item-img-preview').classList.remove('hidden');
+      document.getElementById('item-img-placeholder').classList.add('hidden');
+    }
+  }
+}
+
+function closeItemModal() { document.getElementById('item-modal').classList.replace('flex','hidden'); }
+
+function getItems() {
+  return JSON.parse(localStorage.getItem('wh_items') || '[]');
+}
+
+function saveItems(items) {
+  localStorage.setItem('wh_items', JSON.stringify(items));
+}
+
+function saveItem() {
+  const nameEn = document.getElementById('item-name-en').value.trim();
+  const nameAr = document.getElementById('item-name-ar').value.trim();
+  if (!nameEn && !nameAr) {
+    alert('Please enter item name');
+    return;
+  }
+  const editId = document.getElementById('item-modal').dataset.editId;
+  const imgEl = document.getElementById('item-img-preview');
+  const img = imgEl.classList.contains('hidden') ? '' : imgEl.src;
+  const visible = document.getElementById('item-visible').checked;
+
+  const item = {
+    id: editId ? parseInt(editId) : Date.now(),
+    nameEn, nameAr,
+    descEn: document.getElementById('item-desc-en').value.trim(),
+    descAr: document.getElementById('item-desc-ar').value.trim(),
+    category: document.getElementById('item-category').value,
+    price: document.getElementById('item-price').value,
+    cal: document.getElementById('item-cal').value,
+    protein: document.getElementById('item-protein').value,
+    carbs: document.getElementById('item-carbs').value,
+    fats: document.getElementById('item-fats').value,
+    priceSm: document.getElementById('item-price-sm').value,
+    priceMd: document.getElementById('item-price-md').value,
+    priceLg: document.getElementById('item-price-lg').value,
+    img, visible
+  };
+
+  let items = getItems();
+  if (editId) {
+    items = items.map(i => i.id == editId ? item : i);
+  } else {
+    items.push(item);
+  }
+  saveItems(items);
+  closeItemModal();
+  renderItemsTable();
+
+  // Show toast
+  showToast(editId ? 'تم تحديث الطبق ✓' : 'تم إضافة الطبق ✓');
+}
+
+function showToast(msg) {
+  let toast = document.getElementById('wh-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'wh-toast';
+    toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#4CAF50;color:#fff;padding:12px 28px;border-radius:12px;font-weight:bold;font-size:14px;z-index:9999;box-shadow:0 4px 20px rgba(76,175,80,0.4);transition:opacity 0.3s';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = msg;
+  toast.style.opacity = '1';
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { toast.style.opacity = '0'; }, 2500);
+}
+
+function deleteItem(id) {
+  if (!confirm('Delete this item?')) return;
+  saveItems(getItems().filter(i => i.id != id));
+  renderItemsTable();
+}
+
+function toggleVisibility(id, visible) {
+  const items = getItems().map(i => i.id == id ? {...i, visible} : i);
+  saveItems(items);
+  renderItemsTable();
+}
+
+const CAT_LABELS = { grill:'Grill', sandwiches:'Sandwiches', appetizers:'Appetizers', drinks:'Drinks', desserts:'Desserts' };
+
+function renderItemsTable() {
+  const items = getItems();
+  const tbody = document.getElementById('items-tbody');
+  if (!tbody) return;
+
+  if (items.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-12 text-center text-on-surface-variant">No items yet. Click "New Item" to add one.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = items.map(item => `
+    <tr class="hover:bg-surface-container-low transition-colors ${item.visible ? '' : 'opacity-50'}">
+      <td class="px-6 py-4">
+        ${item.img ? `<img class="w-12 h-12 rounded-lg object-cover" src="${item.img}"/>` : `<div class="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center text-primary text-xl">🍽️</div>`}
+      </td>
+      <td class="px-6 py-4">
+        <p class="font-bold text-on-surface">${item.nameEn || '—'}</p>
+        <p class="text-label-caps text-on-surface-variant">${item.nameAr || '—'}</p>
+      </td>
+      <td class="px-6 py-4"><span class="px-3 py-1 bg-surface-container-high rounded-full text-label-caps text-on-surface-variant">${CAT_LABELS[item.category] || item.category}</span></td>
+      <td class="px-6 py-4 font-bold text-primary">${item.price ? item.price + ' ر.س' : '—'}</td>
+      <td class="px-6 py-4">
+        <label class="relative inline-flex items-center cursor-pointer">
+          <input type="checkbox" ${item.visible ? 'checked' : ''} class="sr-only peer" onchange="toggleVisibility(${item.id}, this.checked)"/>
+          <div class="w-10 h-5 bg-surface-dim rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+        </label>
+      </td>
+      <td class="px-6 py-4 text-right flex gap-1 justify-end">
+        <button onclick="openItemModal(${item.id})" class="text-primary hover:bg-primary/10 p-2 rounded-lg"><span class="material-symbols-outlined text-[18px]">edit</span></button>
+        <button onclick="deleteItem(${item.id})" class="text-error hover:bg-error/10 p-2 rounded-lg"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ===== REVIEWS SYSTEM =====
+function getReviews() {
+  return JSON.parse(localStorage.getItem('wh_ratings') || '[]');
+}
+
+function renderReviewsTable() {
+  const reviews = getReviews();
+  const tbody = document.getElementById('reviews-tbody');
+  if (!tbody) return;
+
+  if (reviews.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="3" class="px-6 py-12 text-center text-on-surface-variant">No reviews yet.</td></tr>`;
+    return;
+  }
+
+  // Sort by newest first
+  const sortedReviews = [...reviews].reverse();
+
+  tbody.innerHTML = sortedReviews.map((r, index) => {
+    const stars = '⭐'.repeat(r.stars) + '☆'.repeat(5 - r.stars);
+    // Display in friendly locale format
+    const dateStr = new Date(r.timestamp).toLocaleString();
+    const originalIndex = reviews.length - 1 - index;
+    return `
+      <tr class="hover:bg-surface-container-low transition-colors">
+        <td class="px-6 py-4 font-bold text-on-surface">${dateStr}</td>
+        <td class="px-6 py-4 text-xl text-[#F4C430]">${stars}</td>
+        <td class="px-6 py-4 text-right">
+          <button onclick="deleteReview(${originalIndex})" class="text-error hover:bg-error/10 p-2 rounded-lg transition-all"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function deleteReview(index) {
+  if (!confirm('Delete this review?')) return;
+  let reviews = getReviews();
+  reviews.splice(index, 1);
+  localStorage.setItem('wh_ratings', JSON.stringify(reviews));
+  renderReviewsTable();
+  showToast('تم حذف التقييم ✓');
+}
+
+function clearAllReviews() {
+  if (!confirm('Are you sure you want to clear all reviews?')) return;
+  localStorage.removeItem('wh_ratings');
+  renderReviewsTable();
+  showToast('تم مسح جميع التقييمات ✓');
+}
+
+function updateDashboardStats() {
+  const items = getItems();
+  const categories = JSON.parse(localStorage.getItem('wh_categories') || '[]');
+  const reviews = getReviews();
+
+  const totalItems = items.length;
+  const totalCategories = categories.length || 5; 
+  const visibleItems = items.filter(i => i.visible !== false).length;
+  const hiddenItems = totalItems - visibleItems;
+  const totalReviews = reviews.length;
+  
+  document.getElementById('stat-total-items').textContent = totalItems;
+  document.getElementById('stat-categories').textContent = totalCategories;
+  document.getElementById('stat-visible-items').textContent = visibleItems;
+  document.getElementById('stat-hidden-items').textContent = hiddenItems;
+  document.getElementById('stat-reviews').textContent = totalReviews;
+}
+
+// Init on load
+document.addEventListener('DOMContentLoaded', () => {
+  renderItemsTable();
+  renderReviewsTable();
+  updateDashboardStats();
+});
+</script>
+</body>
+</html>
